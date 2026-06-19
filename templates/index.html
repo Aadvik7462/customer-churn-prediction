@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Churn Prediction</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Customer Churn Prediction System</h1>
+    <p>Enter customer information to predict whether the customer is likely to churn.</p>
+
+    <!-- ================= DASHBOARD CARDS ================= -->
+    <div class="dashboard">
+
+        <div class="card">
+            <h2>72.57%</h2>
+            <p>Model Accuracy</p>
+        </div>
+
+        <div class="card">
+            <h2>7043</h2>
+            <p>Total Customers</p>
+        </div>
+
+        <div class="card">
+            <h2>26.5%</h2>
+            <p>Churn Rate</p>
+        </div>
+
+    </div>
+
+    <!-- ================= LIVE PREDICTION STATS ================= -->
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <h3>{{ total if total else 0 }}</h3>
+            <p>Total Predictions</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ churn if churn else 0 }}</h3>
+            <p>Churn</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ notChurn if notChurn else 0 }}</h3>
+            <p>Not Churn</p>
+        </div>
+
+    </div>
+
+    <!-- ================= CHARTS ================= -->
+    <div class="charts-grid">
+
+        <div class="chart-container">
+            <canvas id="churnChart"></canvas>
+        </div>
+
+        <div class="chart-container feature-chart">
+            <canvas id="featureChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- ================= PREDICTION FORM ================= -->
+    <div class="form-title">
+        <h2>Customer Information Form</h2>
+        <p>Fill in the customer details below to generate churn prediction.</p>
+    </div>
+
+    <form action="/predict" method="POST">
+
+        <div class="form-grid">
+
+            <div>
+                <label>Gender</label>
+                <select name="gender">
+                    <option>Female</option>
+                    <option>Male</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Senior Citizen</label>
+                <select name="SeniorCitizen">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Partner</label>
+                <select name="Partner">
+                    <option>No</option>
+                    <option>Yes</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Dependents</label>
+                <select name="Dependents">
+                    <option>No</option>
+                    <option>Yes</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Tenure (Months)</label>
+                <input type="number" name="tenure" required>
+            </div>
+
+            <div>
+                <label>Phone Service</label>
+                <select name="PhoneService">
+                    <option>No</option>
+                    <option>Yes</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Multiple Lines</label>
+                <select name="MultipleLines">
+                    <option>No</option>
+                    <option>Yes</option>
+                    <option>No phone service</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Internet Service</label>
+                <select name="InternetService">
+                    <option>DSL</option>
+                    <option>Fiber optic</option>
+                    <option>No</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Online Security</label>
+                <select name="OnlineSecurity">
+                    <option>No</option>
+                    <option>Yes</option>
+                    <option>No internet service</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Online Backup</label>
+                <select name="OnlineBackup">
+                    <option>No</option>
+                    <option>Yes</option>
+                    <option>No internet service</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Device Protection</label>
+                <select name="DeviceProtection">
+                    <option>No</option>
+                    <option>Yes</option>
+                    <option>No internet service</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Tech Support</label>
+                <select name="TechSupport">
+                    <option>No</option>
+                    <option>Yes</option>
+                    <option>No internet service</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Streaming TV</label>
+                <select name="StreamingTV">
+                    <option>No</option>
+                    <option>Yes</option>
+                    <option>No internet service</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Streaming Movies</label>
+                <select name="StreamingMovies">
+                    <option>No</option>
+                    <option>Yes</option>
+                    <option>No internet service</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Contract</label>
+                <select name="Contract">
+                    <option>Month-to-month</option>
+                    <option>One year</option>
+                    <option>Two year</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Paperless Billing</label>
+                <select name="PaperlessBilling">
+                    <option>No</option>
+                    <option>Yes</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Payment Method</label>
+                <select name="PaymentMethod">
+                    <option>Electronic check</option>
+                    <option>Mailed check</option>
+                    <option>Bank transfer (automatic)</option>
+                    <option>Credit card (automatic)</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Monthly Charges</label>
+                <input type="number" step="0.01" name="MonthlyCharges" required>
+            </div>
+
+            <div>
+                <label>Total Charges</label>
+                <input type="number" step="0.01" name="TotalCharges" required>
+            </div>
+
+        </div>
+
+        <button type="submit">Predict Churn</button>
+        <button type="button" id="resetBtn" class="reset-btn">Reset</button>
+
+    </form>
+
+    <!-- ================= RESULT CARD ================= -->
+    {% if prediction %}
+
+    <div class="result-card {{ result_class }}" id="resultCard">
+
+        <h2>{{ prediction }}</h2>
+
+        <hr>
+
+        <h3>📊 Risk Level</h3>
+        <p>{{ risk }}</p>
+
+        <h3>📈 Churn Probability</h3>
+
+        <div class="progress-container">
+            <div class="progress-bar" style="width: {{ probability }}%;">
+                {{ probability }}%
+            </div>
+        </div>
+        <h3>🎯 Churn Risk Gauge</h3>
+
+<div class="gauge">
+    <div class="gauge-fill" style="transform: rotate({{ probability * 1.8 }}deg);"></div>
+    <div class="gauge-cover">
+        {{ probability }}%
+    </div>
+</div>
+
+        <h3>💡 Recommendation</h3>
+<p>{{ recommendation }}</p>
+
+<hr>
+
+<div class="insight-box">
+
+    <h3>📊 Business Insights</h3>
+
+    <p><strong>Top Risk Driver:</strong> {{ driver }}</p>
+
+    <p><strong>Reason:</strong> {{ insight }}</p>
+
+    <p><strong>Suggested Action:</strong> {{ action }}</p>
+
+</div>
+
+</div>
+
+{% endif %}
+
+    <!-- ================= PHASE 7 + 8: PREDICTION HISTORY TABLE ================= -->
+    {% if history %}
+
+    <div class="history-section">
+
+        <h2>Prediction History</h2>
+        <p>Latest churn predictions made during this session.</p>
+
+        <!-- Phase 8 Download Button -->
+        <a href="/download" class="download-btn">⬇ Download Report</a>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Result</th>
+                        <th>Probability</th>
+                        <th>Risk Level</th>
+                        <th>Contract</th>
+                        <th>Tenure</th>
+                        <th>Monthly Charges</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in history %}
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.result }}</td>
+                        <td>{{ item.probability }}%</td>
+                        <td>{{ item.risk }}</td>
+                        <td>{{ item.contract }}</td>
+                        <td>{{ item.tenure }}</td>
+                        <td>{{ item.monthly }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<!-- ================= RESET BUTTON SCRIPT ================= -->
+<script>
+document.getElementById("resetBtn").addEventListener("click", function () {
+    document.querySelectorAll("input").forEach(input => input.value = "");
+    document.querySelectorAll("select").forEach(select => select.selectedIndex = 0);
+
+    let resultCard = document.getElementById("resultCard");
+    if (resultCard) {
+        resultCard.style.display = "none";
+    }
+});
+</script>
+
+<!-- ================= CHURN DISTRIBUTION CHART SCRIPT ================= -->
+<script>
+const churn = {{ churn if churn else 0 }};
+const notChurn = {{ notChurn if notChurn else 0 }};
+
+const churnCtx = document.getElementById('churnChart');
+
+new Chart(churnCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Churn', 'Not Churn'],
+        datasets: [{
+            data: [churn, notChurn],
+            backgroundColor: ['#dc3545', '#28a745'],
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            },
+            title: {
+                display: true,
+                text: 'Customer Churn Distribution'
+            }
+        }
+    }
+});
+</script>
+
+<!-- ================= FEATURE IMPORTANCE CHART SCRIPT ================= -->
+<script>
+const featureLabels = {{ features | tojson }};
+const featureValues = {{ importances | tojson }};
+
+const featureCtx = document.getElementById('featureChart');
+
+new Chart(featureCtx, {
+    type: 'bar',
+    data: {
+        labels: featureLabels,
+        datasets: [{
+            label: 'Feature Importance',
+            data: featureValues,
+            backgroundColor: '#007bff',
+            borderRadius: 8
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            },
+            title: {
+                display: true,
+                text: 'Top 10 Churn Driving Features'
+            }
+        },
+        scales: {
+            x: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+
+</body>
+</html>
